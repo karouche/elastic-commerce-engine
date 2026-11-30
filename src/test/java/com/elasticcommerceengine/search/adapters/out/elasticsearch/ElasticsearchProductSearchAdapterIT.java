@@ -13,6 +13,7 @@ import com.elasticcommerceengine.search.domain.Product;
 import com.elasticcommerceengine.search.domain.SearchQuery;
 import com.elasticcommerceengine.search.domain.SearchResult;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
@@ -29,7 +30,10 @@ class ElasticsearchProductSearchAdapterIT {
 
     @Container
     static final ElasticsearchContainer ELASTICSEARCH =
-            new ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:9.1.0");
+            new ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:9.1.0")
+                    .withEnv("xpack.security.enabled", "false")
+                    .withEnv("ES_JAVA_OPTS", "-Xms512m -Xmx512m")
+                    .withStartupTimeout(Duration.ofMinutes(3));
 
     private static Rest5Client restClient;
     private static ElasticsearchClient client;
@@ -37,9 +41,12 @@ class ElasticsearchProductSearchAdapterIT {
 
     @BeforeAll
     static void setUp() throws Exception {
-        restClient = Rest5Client.builder(java.net.URI.create(ELASTICSEARCH.getHttpHostAddress())).build();
+        restClient = Rest5Client.builder(java.net.URI.create("http://" + ELASTICSEARCH.getHttpHostAddress())).build();
         client = new ElasticsearchClient(new Rest5ClientTransport(restClient, new JacksonJsonpMapper()));
-        client.indices().create(c -> c.index(INDEX).mappings(m -> m
+        client.indices().create(c -> c.index(INDEX)
+                .settings(s -> s.analysis(a -> a.analyzer("search_synonym_analyzer_en",
+                        analyzer -> analyzer.custom(custom -> custom.tokenizer("standard").filter("lowercase")))))
+                .mappings(m -> m
                 .properties("title", Property.of(p -> p.text(t -> t)))
                 .properties("brand", Property.of(p -> p.keyword(k -> k)))
                 .properties("category", Property.of(p -> p.keyword(k -> k)))
