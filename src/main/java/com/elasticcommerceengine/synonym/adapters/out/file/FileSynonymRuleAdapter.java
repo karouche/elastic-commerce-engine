@@ -97,23 +97,25 @@ public final class FileSynonymRuleAdapter implements SynonymRulePort {
             String pendingId = null;
             for (String raw : Files.readAllLines(file, StandardCharsets.UTF_8)) {
                 String line = raw.strip();
-                if (line.isEmpty()) {
-                    continue;
-                }
                 if (line.startsWith(ID_PREFIX)) {
                     pendingId = line.substring(ID_PREFIX.length()).strip();
-                    continue;
+                } else if (!line.isEmpty() && !line.startsWith("#")) {
+                    List<String> values = Arrays.stream(line.split(","))
+                            .map(String::strip)
+                            .toList();
+
+                    String id = pendingId != null
+                            ? pendingId
+                            : UUID.nameUUIDFromBytes(line.getBytes(StandardCharsets.UTF_8)).toString();
+
+                    rules.add(new SynonymRule(
+                            new SynonymRuleId(id),
+                            values.getFirst(),
+                            values.subList(1, values.size()),
+                            language));
+
+                    pendingId = null;
                 }
-                if (line.startsWith("#")) {
-                    continue;
-                }
-                List<String> values = Arrays.stream(line.split(",")).map(String::strip).toList();
-                // Hand-written lines have no id; a content-derived UUID keeps them addressable.
-                String id = pendingId != null ? pendingId
-                        : UUID.nameUUIDFromBytes(line.getBytes(StandardCharsets.UTF_8)).toString();
-                rules.add(new SynonymRule(new SynonymRuleId(id), values.get(0),
-                        values.subList(1, values.size()), language));
-                pendingId = null;
             }
             return rules;
         } catch (IOException e) {
@@ -136,10 +138,18 @@ public final class FileSynonymRuleAdapter implements SynonymRulePort {
             Files.createDirectories(directory);
             temporary = Files.createTempFile(directory, "synonyms", ".tmp");
             Files.write(temporary, lines, StandardCharsets.UTF_8);
-            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Files.move(
+                    temporary,
+                    file,
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             if (temporary != null) {
-                temporary.toFile().delete();
+                try {
+                    Files.deleteIfExists(temporary);
+                } catch (IOException ignored) {
+                    // Best effort cleanup
+                }
             }
             throw new IllegalStateException("Writing synonym file failed: " + file, e);
         }

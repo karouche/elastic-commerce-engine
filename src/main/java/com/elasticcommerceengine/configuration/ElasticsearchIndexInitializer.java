@@ -83,8 +83,10 @@ class ElasticsearchIndexInitializer implements ApplicationRunner {
     private IndexSettingsAnalysis synonymAnalysis() {
         IndexSettingsAnalysis.Builder analysis = new IndexSettingsAnalysis.Builder();
         for (Language language : Language.values()) {
-            String elasticsearchPath = synonymProperties.elasticsearchDirectory() + "/"
-                    + FileSynonymRuleAdapter.fileName(language);
+            String elasticsearchPath = Path.of(
+                    synonymProperties.elasticsearchDirectory(),
+                    FileSynonymRuleAdapter.fileName(language)
+            ).toString();
             TokenFilter synonymFilter = TokenFilter.of(f -> f.definition(d -> d.synonymGraph(sg -> sg
                     .synonymsPath(elasticsearchPath)
                     .updateable(true))));

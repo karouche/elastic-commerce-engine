@@ -1,8 +1,8 @@
-# Elastic Commerce Engine
+# Elasticsearch E-Commerce Platform
 
-Elastic Commerce Engine is a Java search and discovery service for e-commerce, backed by Elasticsearch. It uses a hexagonal, package-by-feature architecture to keep domain and application logic separate from HTTP and persistence adapters.
+A modern e-commerce search platform built with Java 25, Spring Boot, Elasticsearch, and Hexagonal Architecture.
 
-This project is also a proof of concept demonstrating the use of GitHub Copilot in software development.
+This project also demonstrates AI-assisted software development using GitHub Copilot.
 
 ## Features
 

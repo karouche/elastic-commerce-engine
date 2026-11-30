@@ -90,10 +90,10 @@ public final class ElasticsearchQueryRuleAdapter implements QueryRulePort {
 
     private static QueryRuleDocument toDocument(QueryRule rule) {
         return switch (rule.action()) {
-            case BoostProduct boost -> new QueryRuleDocument(rule.query(), BOOST,
-                    boost.productId().value(), boost.boost());
-            case PinProduct pin -> new QueryRuleDocument(rule.query(), PIN, pin.productId().value(), null);
-            case HideProduct hide -> new QueryRuleDocument(rule.query(), HIDE, hide.productId().value(), null);
+            case BoostProduct(ProductId productId, int boost) -> new QueryRuleDocument(rule.query(), BOOST,
+                    productId.value(), boost);
+            case PinProduct(ProductId productId) -> new QueryRuleDocument(rule.query(), PIN, productId.value(), null);
+            case HideProduct(ProductId productId) -> new QueryRuleDocument(rule.query(), HIDE, productId.value(), null);
         };
     }
 

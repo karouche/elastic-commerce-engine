@@ -7,9 +7,17 @@ import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.elasticsearch._types.mapping.Property;
 import co.elastic.clients.transport.rest5_client.Rest5ClientTransport;
 import co.elastic.clients.transport.rest5_client.low_level.Rest5Client;
+import com.elasticcommerceengine.autocomplete.adapters.out.elasticsearch.ElasticsearchAutocompleteAdapter;
+import com.elasticcommerceengine.queryrule.adapters.out.elasticsearch.ElasticsearchQueryRuleAdapter;
+import com.elasticcommerceengine.queryrule.domain.BoostProduct;
+import com.elasticcommerceengine.queryrule.domain.HideProduct;
+import com.elasticcommerceengine.queryrule.domain.PinProduct;
+import com.elasticcommerceengine.queryrule.domain.QueryRule;
+import com.elasticcommerceengine.queryrule.domain.QueryRuleId;
 import com.elasticcommerceengine.search.domain.Facet;
 import com.elasticcommerceengine.search.domain.MerchandisingRules;
 import com.elasticcommerceengine.search.domain.Product;
+import com.elasticcommerceengine.search.domain.ProductId;
 import com.elasticcommerceengine.search.domain.SearchQuery;
 import com.elasticcommerceengine.search.domain.SearchResult;
 import java.math.BigDecimal;
@@ -47,7 +55,8 @@ class ElasticsearchProductSearchAdapterIT {
                 .settings(s -> s.analysis(a -> a.analyzer("search_synonym_analyzer_en",
                         analyzer -> analyzer.custom(custom -> custom.tokenizer("standard").filter("lowercase")))))
                 .mappings(m -> m
-                .properties("title", Property.of(p -> p.text(t -> t)))
+                .properties("title", Property.of(p -> p.text(t -> t
+                        .fields("keyword", f -> f.keyword(k -> k)))))
                 .properties("brand", Property.of(p -> p.keyword(k -> k)))
                 .properties("category", Property.of(p -> p.keyword(k -> k)))
                 .properties("price", Property.of(p -> p.scaledFloat(s -> s.scalingFactor(100d))))
@@ -94,6 +103,43 @@ class ElasticsearchProductSearchAdapterIT {
         SearchResult result = adapter.search(new SearchQuery("unobtainium", 1, 10, Map.of()), MerchandisingRules.NONE);
 
         assertThat(result.hasNoResults()).isTrue();
+    }
+
+    @Test
+    void autocompleteFindsMatchingTitlesIgnoringCase() {
+        var autocomplete = new ElasticsearchAutocompleteAdapter(client, INDEX);
+        assertThat(autocomplete.suggest("trail").suggestions())
+                .anySatisfy(suggestion -> {
+                    assertThat(suggestion.value()).isEqualTo("Trail Runner shoe");
+                    assertThat(suggestion.popularity()).isEqualTo(1);
+                });
+        assertThat(autocomplete.suggest("unobtainium").suggestions()).isEmpty();
+    }
+
+    @Test
+    void queryRulesRoundTripAllActionsAndSupportQueryLookup() throws Exception {
+        String rulesIndex = "query-rules";
+        client.indices().create(c -> c.index(rulesIndex).mappings(m -> m
+                .properties("query", p -> p.keyword(k -> k))
+                .properties("type", p -> p.keyword(k -> k))
+                .properties("productId", p -> p.keyword(k -> k))
+                .properties("boost", p -> p.integer(i -> i))));
+        var rules = new ElasticsearchQueryRuleAdapter(client, rulesIndex);
+        var boost = new QueryRule(new QueryRuleId("r1"), " Shoes ", new BoostProduct(new ProductId("p-1"), 2));
+        var pin = new QueryRule(new QueryRuleId("r2"), "shoes", new PinProduct(new ProductId("p-2")));
+        var hide = new QueryRule(new QueryRuleId("r3"), "jackets", new HideProduct(new ProductId("p-3")));
+        rules.save(boost);
+        rules.save(pin);
+        rules.save(hide);
+        client.indices().refresh(r -> r.index(rulesIndex));
+
+        assertThat(rules.findById(boost.id())).contains(boost);
+        assertThat(rules.findById(new QueryRuleId("missing"))).isEmpty();
+        assertThat(rules.findAll()).containsExactlyInAnyOrder(boost, pin, hide);
+        assertThat(rules.findByQuery(" SHOES ")).containsExactlyInAnyOrder(boost, pin);
+
+        rules.delete(boost.id());
+        assertThat(rules.findById(boost.id())).isEmpty();
     }
 
     private static void index(String id, String title, String brand, String category, String price) throws Exception {
