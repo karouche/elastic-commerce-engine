@@ -1,0 +1,8 @@
+# Example English synonym file (synonyms-en.txt) for the product search analyzer.
+# Format: Solr-style, one equivalence group per line, written as "term, synonym, ...".
+# Lines starting with # are comments. Values must not contain commas or "=>".
+# The application writes its own copy under elastic-commerce.synonyms.directory; this file is only a sample.
+tv, television, telly
+sofa, couch, settee
+laptop, notebook
+sneakers, trainers, runners

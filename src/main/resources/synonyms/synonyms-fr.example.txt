@@ -1,0 +1,9 @@
+# Exemple de fichier de synonymes français (synonyms-fr.txt) pour l'analyseur de recherche de produits.
+# Format Solr : un groupe d'équivalence par ligne, écrit « terme, synonyme, ... ».
+# Les lignes commençant par # sont des commentaires. Les valeurs ne doivent contenir ni virgule ni « => ».
+# L'application écrit sa propre copie sous elastic-commerce.synonyms.directory ; ce fichier n'est qu'un exemple.
+# L'analyseur ne retire pas les accents : les formes accentuées et non accentuées sont listées explicitement.
+tv, télévision, télé
+canapé, canape, sofa
+ordinateur portable, portable, laptop
+baskets, tennis, sneakers

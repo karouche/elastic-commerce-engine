@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: elastic-commerce-engine
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+
+elastic-commerce:
+  elasticsearch:
+    uri: ${ELASTICSEARCH_URI:http://localhost:9200}
+    index-name: ${ELASTICSEARCH_INDEX:products}
+    query-rule-index-name: ${ELASTICSEARCH_QUERY_RULE_INDEX:query-rules}
+  synonyms:
+    directory: ${SYNONYMS_DIRECTORY:./data/synonyms}
+    elasticsearch-directory: ${SYNONYMS_ELASTICSEARCH_DIRECTORY:analysis}
+  cluster:
+    node-id: ${CLUSTER_NODE_ID:node-1}
+    peers: []
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
