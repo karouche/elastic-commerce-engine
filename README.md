@@ -26,6 +26,8 @@ From the project directory, start the application and its dependencies:
 docker compose up --build
 ```
 
+Prometheus and Grafana configuration files are included in their images rather than bind-mounted. After changing files under `monitoring`, run `docker compose up --build` again to apply them; this also works with a remote Docker daemon that cannot access the client filesystem.
+
 The Compose stack exposes:
 
 | Service | Address |
@@ -35,7 +37,9 @@ The Compose stack exposes:
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:3000 |
 
-Swagger UI is available at http://localhost:8080/swagger-ui.html and the OpenAPI specification at http://localhost:8080/v3/api-docs. Health and metrics are available at `/actuator/health` and `/actuator/prometheus`.
+Swagger UI is available at http://localhost:8080/swagger-ui.html. The OpenAPI specification is available as JSON at http://localhost:8080/v3/api-docs and YAML at http://localhost:8080/v3/api-docs.yaml. It includes API metadata, endpoint groups, query parameter descriptions, and request-body schemas. Health and metrics are available at `/actuator/health` and `/actuator/prometheus`.
+
+![Swagger UI overview showing the API endpoint groups](docs/swagger-ui.jpg)
 
 The application creates the `products` and `query-rules` indices if they do not already exist. It does not populate the product index; search results depend on products indexed in Elasticsearch.
 

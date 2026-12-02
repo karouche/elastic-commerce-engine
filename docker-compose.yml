@@ -30,18 +30,16 @@ services:
         condition: service_healthy
 
   prometheus:
-    image: prom/prometheus:v3.5.0
-    volumes:
-      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    build:
+      context: ./monitoring/prometheus
     ports:
       - "9090:9090"
     depends_on:
       - app
 
   grafana:
-    image: grafana/grafana:12.1.0
-    volumes:
-      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    build:
+      context: ./monitoring/grafana
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer

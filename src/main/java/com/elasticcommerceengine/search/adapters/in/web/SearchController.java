@@ -6,6 +6,8 @@ import com.elasticcommerceengine.search.domain.PriceRange;
 import com.elasticcommerceengine.search.domain.SearchQuery;
 import com.elasticcommerceengine.search.domain.SearchResult;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,14 +34,25 @@ class SearchController {
     @GetMapping("/search")
     @Operation(summary = "Search products by text with optional facet, price and availability filters, and pagination")
     ProductSearchResponse search(
+            @Parameter(description = "Text to search for", example = "running shoes")
             @RequestParam(name = "q", required = false) String term,
+            @Parameter(description = "One-based page number", example = "1")
             @RequestParam(name = "page", defaultValue = "1") int page,
+            @Parameter(description = "Maximum number of products to return", example = "20")
             @RequestParam(name = "size", defaultValue = "20") int size,
+            @Parameter(description = "Filter by one or more brands", example = "Acme")
             @RequestParam(name = "brand", required = false) List<String> brands,
+            @Parameter(description = "Filter by one or more categories", example = "footwear")
             @RequestParam(name = "category", required = false) List<String> categories,
+            @Parameter(description = "Minimum product price, inclusive", example = "20.00")
             @RequestParam(name = "minPrice", required = false) BigDecimal minPrice,
+            @Parameter(description = "Maximum product price, inclusive", example = "100.00")
             @RequestParam(name = "maxPrice", required = false) BigDecimal maxPrice,
+            @Parameter(description = "When true, only return available products", example = "true")
             @RequestParam(name = "available", defaultValue = "false") boolean available,
+            @Parameter(name = "Accept-Language", in = ParameterIn.HEADER,
+                    description = "Search language; French is selected for fr, all other values use English",
+                    example = "en")
             Locale locale
     ) {
         final Map<String, List<String>> facetFilters = facetFilters(brands, categories);

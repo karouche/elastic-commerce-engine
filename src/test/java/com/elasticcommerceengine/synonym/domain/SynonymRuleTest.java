@@ -9,11 +9,18 @@ class SynonymRuleTest {
 
     @Test
     void rejectsValuesThatWouldBreakTheSynonymFileFormat() {
-        assertThatThrownBy(() -> new SynonymRule(new SynonymRuleId("1"), "tv", List.of("tele,vision")))
-                .isInstanceOf(InvalidSynonymRuleException.class);
-        assertThatThrownBy(() -> new SynonymRule(new SynonymRuleId("2"), "tv", List.of("a => b")))
-                .isInstanceOf(InvalidSynonymRuleException.class);
-        assertThatThrownBy(() -> new SynonymRule(new SynonymRuleId("3"), "#tv", List.of("television")))
+        assertInvalid("1", "tv", List.of("tele,vision"));
+        assertInvalid("2", "tv", List.of("a => b"));
+        assertInvalid("3", "#tv", List.of("television"));
+    }
+
+    private static void assertInvalid(String id, String term, List<String> synonyms) {
+        var synonymRuleId = new SynonymRuleId(id);
+
+        assertThatThrownBy(() -> new SynonymRule(
+                synonymRuleId,
+                term,
+                synonyms))
                 .isInstanceOf(InvalidSynonymRuleException.class);
     }
 }

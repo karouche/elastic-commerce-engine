@@ -8,8 +8,21 @@ import com.elasticcommerceengine.queryrule.domain.QueryRule;
 import com.elasticcommerceengine.queryrule.domain.QueryRuleId;
 import com.elasticcommerceengine.queryrule.domain.RuleAction;
 import com.elasticcommerceengine.search.domain.ProductId;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-public record QueryRuleRequest(String query, String type, String productId, Integer boost) {
+public record QueryRuleRequest(
+        @Schema(description = "Search query matched by this rule", example = "running shoes",
+                requiredMode = Schema.RequiredMode.REQUIRED)
+        String query,
+        @Schema(description = "Action to apply: boost, pin or hide", allowableValues = {"boost", "pin", "hide"},
+                example = "boost", requiredMode = Schema.RequiredMode.REQUIRED)
+        String type,
+        @Schema(description = "ID of the product affected by the rule", example = "product-123",
+                requiredMode = Schema.RequiredMode.REQUIRED)
+        String productId,
+        @Schema(description = "Boost value; required only when type is boost", example = "5")
+        Integer boost
+) {
 
     QueryRule toDomain(QueryRuleId id) {
         return new QueryRule(id, query, toAction());
